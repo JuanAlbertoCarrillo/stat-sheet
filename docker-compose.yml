@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: stat-sheet-postgres
+    environment:
+      POSTGRES_USER: statsheet
+      POSTGRES_PASSWORD: statsheet
+      POSTGRES_DB: statsheet
+    ports:
+      - "5432:5432"
+    volumes:
+      - stat_sheet_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U statsheet -d statsheet"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  stat_sheet_pgdata:

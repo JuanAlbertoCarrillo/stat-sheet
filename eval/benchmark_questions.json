@@ -1,0 +1,150 @@
+{
+  "version": "1.0",
+  "description": "Phase 0 benchmark — 20 NL questions for live eval. Expected numeric values populated after Phase 1 ETL.",
+  "pass_threshold": 18,
+  "questions": [
+    {
+      "id": 1,
+      "family": "player_season",
+      "question": "Total assists by Nikola Jokic in 2023-24",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "total_assists", "value": null, "tolerance": 0.01 }
+    },
+    {
+      "id": 2,
+      "family": "player_season",
+      "question": "Jokic rebounds per game in 2022-23",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "avg_rebounds", "value": null, "tolerance": 0.01 }
+    },
+    {
+      "id": 3,
+      "family": "player_season",
+      "question": "LBJ points per game in 2024-25",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "avg_points", "value": null, "tolerance": 0.01 },
+      "notes": "Alias test — LBJ → LeBron James"
+    },
+    {
+      "id": 4,
+      "family": "player_season",
+      "question": "How many games did Stephen Curry play in 2023-24?",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "games_played", "value": null, "tolerance": 0 }
+    },
+    {
+      "id": 5,
+      "family": "home_away",
+      "question": "Joker home vs away assists in 2024-25",
+      "expected_status": "success",
+      "expected_check": { "type": "split_rows", "row_count": 2, "columns": ["location", "avg_assists"], "notes": "Alias test — Joker → Nikola Jokic" }
+    },
+    {
+      "id": 6,
+      "family": "home_away",
+      "question": "LeBron James home vs away points in 2023-24",
+      "expected_status": "success",
+      "expected_check": { "type": "split_rows", "row_count": 2, "columns": ["location", "avg_points"] }
+    },
+    {
+      "id": 7,
+      "family": "home_away",
+      "question": "Giannis rebounds at home vs on the road in 2022-23",
+      "expected_status": "success",
+      "expected_check": { "type": "split_rows", "row_count": 2, "columns": ["location", "avg_rebounds"] }
+    },
+    {
+      "id": 8,
+      "family": "team_top_n",
+      "question": "Top 5 Lakers scorers in 2024-25",
+      "expected_status": "success",
+      "expected_check": { "type": "ordered_rows", "row_count": 5, "order_column": "total_points", "order": "desc" }
+    },
+    {
+      "id": 9,
+      "family": "team_top_n",
+      "question": "Top 3 Celtics assist leaders in 2023-24",
+      "expected_status": "success",
+      "expected_check": { "type": "ordered_rows", "row_count": 3, "order_column": "total_assists", "order": "desc" }
+    },
+    {
+      "id": 10,
+      "family": "team_top_n",
+      "question": "Top 5 Warriors rebounders in 2022-23",
+      "expected_status": "success",
+      "expected_check": { "type": "ordered_rows", "row_count": 5, "order_column": "total_rebounds", "order": "desc" }
+    },
+    {
+      "id": 11,
+      "family": "team_top_n",
+      "question": "Who are the top 3 Nuggets scorers in 2024-25?",
+      "expected_status": "success",
+      "expected_check": { "type": "ordered_rows", "row_count": 3, "order_column": "total_points", "order": "desc" }
+    },
+    {
+      "id": 12,
+      "family": "comparison",
+      "question": "Compare Embiid vs Giannis rebounds in 2023-24",
+      "expected_status": "success",
+      "expected_check": { "type": "comparison_rows", "row_count": 2, "columns": ["full_name", "total_rebounds"] }
+    },
+    {
+      "id": 13,
+      "family": "comparison",
+      "question": "Compare LeBron James and Kevin Durant points per game in 2024-25",
+      "expected_status": "success",
+      "expected_check": { "type": "comparison_rows", "row_count": 2, "columns": ["full_name", "avg_points"] }
+    },
+    {
+      "id": 14,
+      "family": "comparison",
+      "question": "Jokic vs Steph Curry assists per game in 2022-23",
+      "expected_status": "success",
+      "expected_check": { "type": "comparison_rows", "row_count": 2, "columns": ["full_name", "avg_assists"] }
+    },
+    {
+      "id": 15,
+      "family": "team_aggregate",
+      "question": "Total points scored by the Celtics in 2024-25",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "total_points", "value": null, "tolerance": 0.01 }
+    },
+    {
+      "id": 16,
+      "family": "team_aggregate",
+      "question": "How many total rebounds did the Lakers have in 2023-24?",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "total_rebounds", "value": null, "tolerance": 0.01 }
+    },
+    {
+      "id": 17,
+      "family": "team_aggregate",
+      "question": "Total steals by the Miami Heat in 2022-23",
+      "expected_status": "success",
+      "expected_check": { "type": "single_aggregate", "column": "total_steals", "value": null, "tolerance": 0.01 }
+    },
+    {
+      "id": 18,
+      "family": "ambiguous",
+      "question": "Who scored the most points in the 2024 season?",
+      "expected_status": "success",
+      "expected_check": { "type": "ordered_rows", "row_count": 1, "order_column": "total_points", "order": "desc" },
+      "expects_warning": true,
+      "notes": "2024 season → 2023-24 + warning banner per SCOPE"
+    },
+    {
+      "id": 19,
+      "family": "unknown_entity",
+      "question": "Average points by Zylon McBasketball in 2024-25",
+      "expected_status": "unknown_entity",
+      "expected_check": { "type": "error", "error_contains": "Zylon" }
+    },
+    {
+      "id": 20,
+      "family": "unsupported_query",
+      "question": "Jokic true shooting percentage in the 2024 playoffs",
+      "expected_status": "unsupported_query",
+      "expected_check": { "type": "error", "notes": "TS% and playoffs both out of scope" }
+    }
+  ]
+}

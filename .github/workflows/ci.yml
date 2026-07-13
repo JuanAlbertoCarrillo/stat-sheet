@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: statsheet
+          POSTGRES_PASSWORD: statsheet
+          POSTGRES_DB: statsheet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U statsheet"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://statsheet:statsheet@localhost:5432/statsheet
+      # No GROQ_API_KEY in CI on purpose: CI proves the engine, not the model.
+      # Live model evaluation runs manually (see eval/run_live_eval.py).
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Load schema + CI fixture
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f data/schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f data/ci_fixture.sql
+
+      - name: Run test suite
+        working-directory: backend
+        run: python -m pytest -v

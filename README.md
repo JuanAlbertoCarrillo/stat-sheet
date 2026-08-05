@@ -4,6 +4,8 @@
 
 End-to-end Text-to-SQL over ~94k historical NBA box scores: data pipeline, entity resolution, LLM-generated SQL with safety checks, React UI, benchmark evaluation, and CI.
 
+**Version:** `1.1.0` · See [CHANGELOG.md](CHANGELOG.md) · MVP baseline: `1.0.0`
+
 ## Demo
 
 ![Stat-Sheet demo](docs/assets/demo.gif)

@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 jobs:
@@ -46,6 +45,14 @@ jobs:
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f data/schema.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f data/ci_fixture.sql
 
-      - name: Run test suite
+      - name: Run tests with coverage
         working-directory: backend
         run: python -m pytest -v
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: backend/coverage.xml
+          if-no-files-found: warn

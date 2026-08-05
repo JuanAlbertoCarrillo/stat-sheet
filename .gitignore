@@ -13,6 +13,10 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+.coverage
+coverage.xml
+htmlcov/
+
 
 # Node / frontend
 frontend/node_modules/

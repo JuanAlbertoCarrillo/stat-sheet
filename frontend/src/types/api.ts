@@ -19,6 +19,7 @@ export interface QueryResponse {
   columns: string[];
   rows: (string | number | boolean | null)[][];
   sql?: string | null;
+  summary?: string | null;
   error?: string | null;
   warning?: string | null;
   latency_ms: number;

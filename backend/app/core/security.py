@@ -23,9 +23,23 @@ class _TableCollector(Visitor):
             self.tables.add(node.relname.lower())
 
 
+# Common LLM column hallucinations → real schema columns (qualified refs only).
+_COLUMN_REWRITE_PATTERNS = (
+    (re.compile(r"\b([A-Za-z_][\w]*)\.team_abbreviation\b", re.I), r"\1.abbreviation"),
+)
+
+
+def normalize_generated_sql(sql: str) -> str:
+    """Rewrite known invalid column names the model commonly invents."""
+    rewritten = sql
+    for pattern, replacement in _COLUMN_REWRITE_PATTERNS:
+        rewritten = pattern.sub(replacement, rewritten)
+    return rewritten
+
+
 def validate_read_only_sql(sql: str) -> str:
     """Validate SQL is a single read-only SELECT against allowlisted tables."""
-    stripped = sql.strip().rstrip(";")
+    stripped = normalize_generated_sql(sql.strip().rstrip(";"))
     if not stripped:
         raise SecurityError("Empty SQL statement")
 
@@ -53,7 +67,18 @@ def validate_read_only_sql(sql: str) -> str:
     if disallowed:
         raise SecurityError(f"Disallowed table(s): {', '.join(sorted(disallowed))}")
 
+    _validate_player_identity_columns(stripped)
+
     return stripped
+
+
+def _validate_player_identity_columns(sql: str) -> None:
+    """Reject result sets that expose player_id without a human-readable name."""
+    select_part = re.split(r"\bfrom\b", sql, maxsplit=1, flags=re.I)[0].lower()
+    if "player_id" in select_part and "full_name" not in select_part:
+        raise SecurityError(
+            "Player results must include players.full_name, not only player_id"
+        )
 
 
 def _validate_select_tree(select: SelectStmt) -> None:

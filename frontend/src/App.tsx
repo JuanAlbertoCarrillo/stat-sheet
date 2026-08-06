@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { DataTable } from "./components/DataTable";
+import { ResultSummary } from "./components/ResultSummary";
 import { SearchBar } from "./components/SearchBar";
 import { SqlViewer } from "./components/SqlViewer";
 import { StatusBadge } from "./components/StatusBadge";
@@ -126,6 +127,8 @@ export default function App() {
                   No rows matched this query. Try adjusting the season, player name, or stat.
                 </p>
               )}
+
+              {showTable && result.summary && <ResultSummary summary={result.summary} />}
 
               {showTable && <DataTable columns={result.columns} rows={result.rows} />}
 

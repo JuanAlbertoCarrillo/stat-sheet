@@ -25,6 +25,7 @@ class QueryResponse(BaseModel):
     columns: list[str] = Field(default_factory=list)
     rows: list[list[Any]] = Field(default_factory=list)
     sql: str | None = None
+    summary: str | None = None
     error: str | None = None
     warning: str | None = None
     latency_ms: int = 0

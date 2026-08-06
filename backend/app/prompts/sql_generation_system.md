@@ -22,7 +22,7 @@ The code block must contain exactly one valid, read-only PostgreSQL query. If th
 
 2. Use only tables and columns included in the available schema. Never invent a table, column, relationship, player, team, statistic, or season.
 
-3. Supported counting stats come from `box_scores`: points, assists, rebounds, steals, blocks, turnovers, and minutes_played. Do not compute advanced metrics such as true shooting percentage, usage rate, or offensive rating.
+3. Supported counting stats come from `box_scores`: points, assists, rebounds, steals, blocks, turnovers, and minutes_played. Do not compute advanced metrics such as true shooting percentage, usage rate, or offensive rating. Do **not** invent three-pointers / 3PM / FG3 — those columns do not exist. If asked for an unsupported stat, return an empty ```sql code block.
 
 4. Use resolved player names, team identifiers, seasons, and other entities exactly as provided. Do not perform additional alias resolution or reinterpret a resolved value.
 
@@ -44,9 +44,12 @@ The code block must contain exactly one valid, read-only PostgreSQL query. If th
 
 9. Determine historical team context exclusively through `box_scores.team_id`. The `players` table does not contain a `team_id` column.
 
-10. Match resolved players with `players.full_name` using exact string equality. When multiple `player_name` entries are provided, restrict results to that player set.
+10. Match resolved players with `players.full_name` using exact string equality. When multiple `player_name` entries are provided, restrict results to that player set. When a result row identifies a player for the user, **SELECT `players.full_name`** (alias e.g. `player_name`). Never return only `player_id` as the player identity column.
 
 11. When resolved entities include `team_abbreviation` or `team_name`, filter through `teams` joined via `box_scores.team_id`.
+    - The physical column is **`teams.abbreviation`** (NOT `teams.team_abbreviation`).
+    - Resolved entity key `team_abbreviation` is only a prompt label; in SQL use `teams.abbreviation` (e.g. `t.abbreviation = 'BOS'` or `t.abbreviation AS team_abbr`).
+    - Team display name column is **`teams.team_name`**.
 
 12. Use table aliases and qualify every base-table column referenced in `SELECT`, `WHERE`, `JOIN`, `GROUP BY`, and `ORDER BY`. Calculated or aggregate output aliases may be referenced without table qualification in `ORDER BY`.
 

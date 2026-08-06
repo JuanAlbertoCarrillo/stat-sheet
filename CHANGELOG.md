@@ -5,9 +5,31 @@ All notable changes to **Stat-Sheet** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [Unreleased] — v1.1 in progress
 
-### Planned
+Work after the initial `1.1.0` tag; will ship in the next **1.1.x** release (not 1.2.0).
+
+### Added
+
+- Natural-language **result summaries**: a fast Groq model writes a short executive blurb above the results table
+- API field `summary` on successful queries (nullable; soft-fails if the summary model is unavailable)
+- Config: `SUMMARY_LLM_MODEL` (default `llama-3.1-8b-instant`), `ENABLE_RESULT_SUMMARY`, `MAX_SUMMARY_TOKENS`
+- Summary prompt rules for top-N coverage (name every player when ≤5 rows) and head-to-head comparison phrasing (“outperformed” / “was better than”)
+
+### Fixed
+
+- Reject unsupported **three-pointers / 3PM** queries as `unsupported_query` (model was inventing metrics and returning `player_id`s)
+- Require `players.full_name` in player result sets (block bare `player_id` identity columns)
+- Normalize season form `2024-2025` → `2024-25`
+- Rewrite LLM hallucination `t.team_abbreviation` → `t.abbreviation` (real column is `teams.abbreviation`)
+- `runapp.ps1` no longer treats uvicorn stderr INFO lines as fatal errors
+
+### Notes
+
+- SQL generation still uses `LLM_MODEL` (70B). Summaries use a separate cheap/fast model.
+- If summary generation fails, the query still returns `success` with table + SQL.
+
+### Planned (later)
 
 - Public deployment target (optional)
 - Expanded live benchmark set
@@ -16,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [1.1.0] — 2026-08-04
+
+First tagged slice of the 1.1 line (coverage / CI). Feature work above remains **Unreleased** until the next 1.1.x tag.
 
 ### Added
 
@@ -32,7 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Notes
 
 - Baseline measured coverage on CI fixture suite: ~80% of `backend/app`
-- No product API or schema changes in this release
 
 ---
 
@@ -75,7 +98,7 @@ Initial MVP release (portfolio demo).
 ### Scope limitations (by design)
 
 - Regular season only (no playoffs / preseason / All-Star)
-- Counting stats only (no TS%, usage%, OffRtg)
+- Counting stats only (no TS%, usage%, OffRtg, three-pointers)
 - Local demo only (no public cloud deploy in v1.0.0)
 
 ---
@@ -88,7 +111,7 @@ Initial MVP release (portfolio demo).
 | **MINOR** (`1.x.0`) | Backward-compatible features, CI/quality hardening, docs that change delivery posture |
 | **PATCH** (`1.1.x`) | Bug fixes, dependency patches, small non-breaking corrections |
 
-Current version is tracked in [`VERSION`](VERSION).
+Current line in progress: **1.1.x**. Tracked in [`VERSION`](VERSION).
 
 [Unreleased]: https://github.com/JuanAlbertoCarrillo/stat-sheet/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/JuanAlbertoCarrillo/stat-sheet/compare/v1.0.0...v1.1.0

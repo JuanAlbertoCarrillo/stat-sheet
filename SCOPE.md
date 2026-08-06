@@ -30,7 +30,7 @@ Points, assists, rebounds, steals, blocks, turnovers, games played, per-game ave
 
 - **League:** NBA regular season only
 - **Seasons (fixed snapshot):** `2022-23`, `2023-24`, `2024-25` — not "last three seasons" dynamically
-- **UI:** Search, loading, table, plain SQL toggle, assumption warning, 3 example questions
+- **UI:** Search, loading, NL result summary, table, plain SQL toggle, assumption warning, 3 example questions
 - **Auth:** None (anonymous public demo with rate limit if deployed)
 
 ---
@@ -39,7 +39,7 @@ Points, assists, rebounds, steals, blocks, turnovers, games played, per-game ave
 
 | Feature | Status |
 |---------|--------|
-| True Shooting %, Usage %, Offensive Rating | **Removed from MVP** — backlog |
+| True Shooting %, Usage %, Offensive Rating, three-pointers / 3PM | **Removed from MVP** — backlog |
 | Playoffs, preseason, All-Star | Excluded |
 | Multi-sport | Excluded |
 | Charts, auth, history, shareable URLs | Excluded |
@@ -213,6 +213,7 @@ Resume line: *"Enforced read-only SQL via AST validation, table allowlisting, tr
   "columns": ["full_name", "avg_assists"],
   "rows": [["Nikola Jokic", 9.1]],
   "sql": "SELECT ...",
+  "summary": "Nikola Jokic averaged 9.1 assists per game in 2024-25.",
   "warning": "Assumed season 2024-25 (most recent).",
   "latency_ms": 842
 }

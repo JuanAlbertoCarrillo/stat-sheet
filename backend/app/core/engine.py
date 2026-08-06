@@ -85,14 +85,41 @@ class QueryEngine:
             raise
 
         status = "success" if rows else "no_results"
+        summary = None
+        if status == "success" and self.settings.enable_result_summary:
+            summary = self._safe_summary(
+                resolution.normalized_query or query,
+                columns,
+                rows,
+            )
+
         return PipelineResult(
             status=status,
             columns=columns,
             rows=rows,
             sql=safe_sql,
+            summary=summary,
             warning=resolution.warning,
             latency_ms=self._elapsed_ms(started),
         )
+
+    def _safe_summary(
+        self,
+        query: str,
+        columns: list[str],
+        rows: list[list[Any]],
+    ) -> str | None:
+        """Best-effort NL summary; never fails the main query."""
+        try:
+            return self.llm_client.generate_result_summary(
+                query,
+                columns=columns,
+                rows=rows,
+            )
+        except LLMError:
+            return None
+        except Exception:
+            return None
 
     def _error_result(self, resolution: ResolutionResult, started: float) -> PipelineResult:
         return PipelineResult(
@@ -115,6 +142,8 @@ def format_result(result: PipelineResult) -> str:
         lines.append(f"error: {result.error}")
     if result.sql:
         lines.append(f"sql: {result.sql}")
+    if result.summary:
+        lines.append(f"summary: {result.summary}")
     if result.columns:
         lines.append(f"columns: {result.columns}")
         for row in result.rows[:10]:

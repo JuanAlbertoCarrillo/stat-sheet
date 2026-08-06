@@ -4,7 +4,7 @@
 
 End-to-end Text-to-SQL over ~94k historical NBA box scores: data pipeline, entity resolution, LLM-generated SQL with safety checks, React UI, benchmark evaluation, and CI.
 
-**Version:** `1.1.0` · See [CHANGELOG.md](CHANGELOG.md) · MVP baseline: `1.0.0`
+**Version:** `1.1.0` (1.1 line in progress) · See [CHANGELOG.md](CHANGELOG.md) · MVP baseline: `1.0.0`
 
 ## Demo
 
@@ -62,7 +62,7 @@ flowchart LR
 |-------|--------|
 | Frontend | React 18, Vite, TypeScript |
 | API | FastAPI, CORS, rate limit 20 req/min/IP |
-| LLM | Groq — `llama-3.3-70b-versatile`, `max_completion_tokens=700` |
+| LLM | Groq — `llama-3.3-70b-versatile` for SQL; `llama-3.1-8b-instant` for result summaries |
 | SQL safety | `pglast` AST + 4-table allowlist |
 | Database | PostgreSQL 15 (Docker Compose locally) |
 | CI | GitHub Actions — schema + fixture + pytest (no Groq key) |

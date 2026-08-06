@@ -52,9 +52,12 @@ try {
 
     while ($true) {
         foreach ($job in $jobs) {
-            Receive-Job -Job $job
+            # uvicorn/npm write INFO lines to stderr; don't treat that as fatal
+            Receive-Job -Job $job -ErrorAction SilentlyContinue | ForEach-Object { $_ }
             if ($job.State -in @("Failed", "Stopped", "Completed")) {
-                throw "$($job.Name) exited with state $($job.State)."
+                $jobErrors = @(Receive-Job -Job $job -ErrorAction SilentlyContinue 2>&1)
+                $detail = if ($jobErrors) { ($jobErrors | Out-String).Trim() } else { $job.State }
+                throw "$($job.Name) exited: $detail"
             }
         }
         Start-Sleep -Seconds 1

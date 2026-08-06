@@ -64,6 +64,7 @@ def pipeline_to_response(result: PipelineResult) -> QueryResponse:
         columns=result.columns,
         rows=result.rows,
         sql=result.sql,
+        summary=result.summary,
         error=result.error,
         warning=result.warning,
         latency_ms=result.latency_ms,
@@ -71,7 +72,7 @@ def pipeline_to_response(result: PipelineResult) -> QueryResponse:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Stat-Sheet API", version="1.0.0")
+    app = FastAPI(title="Stat-Sheet API", version="1.1.0")
 
     app.add_middleware(
         CORSMiddleware,

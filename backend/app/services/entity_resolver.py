@@ -34,11 +34,21 @@ UNSUPPORTED_PATTERNS = [
     (re.compile(r"\btrue shooting\b|\bts%|\btss\b", re.I), "true shooting percentage"),
     (re.compile(r"\busage rate\b|\busg%|\busage%\b", re.I), "usage percentage"),
     (re.compile(r"\boffensive rating\b|\boffrating\b|\boff rating\b", re.I), "offensive rating"),
+    (
+        re.compile(
+            r"\bthree[-\s]?pointers?\b|\b3[-\s]?pointers?\b|\b3\s*p(?:t|m)s?\b|"
+            r"\bfg3m?\b|\bthree[-\s]?point(?:ers?)?\b",
+            re.I,
+        ),
+        "three-pointers",
+    ),
     (re.compile(r"\bnfl\b|\bmlb\b|\bnhl\b|\bpremier league\b", re.I), "non-NBA sport"),
 ]
 
 from app.schemas.prompt_context import MVP_SEASONS
 SEASON_PATTERN = re.compile(r"\b20\d{2}-(?:\d{2})\b")
+# Accept "2024-2025" and normalize to NBA short form "2024-25".
+LONG_SEASON_PATTERN = re.compile(r"\b(20\d{2})-(20\d{2})\b")
 CALENDAR_YEAR_PATTERN = re.compile(r"\bin 20\d{2}\b", re.I)
 SEASON_ENDING_PATTERN = re.compile(r"\b20(\d{2})\s+season\b", re.I)
 TOP_N_PATTERN = re.compile(r"\btop\s+(\d+)\b", re.I)
@@ -255,9 +265,9 @@ class EntityResolver:
         if top_n:
             entities.result_limit = int(top_n.group(1))
 
-        explicit_season = SEASON_PATTERN.search(query)
+        explicit_season = self._extract_season(query)
         if explicit_season:
-            entities.season = explicit_season.group(0)
+            entities.season = explicit_season
         elif assumed_season:
             entities.season = assumed_season
         elif not CALENDAR_YEAR_PATTERN.search(query):
@@ -268,6 +278,20 @@ class EntityResolver:
             entities.calendar_year = int(calendar_year.group(0).split()[-1])
 
         return entities, assumptions
+
+    @staticmethod
+    def _extract_season(query: str) -> str | None:
+        short = SEASON_PATTERN.search(query)
+        if short:
+            return short.group(0)
+        long = LONG_SEASON_PATTERN.search(query)
+        if not long:
+            return None
+        start_year = int(long.group(1))
+        end_year = int(long.group(2))
+        if end_year != start_year + 1:
+            return None
+        return f"{start_year}-{str(end_year)[-2:]}"
 
     def _find_unknown_player(self, query: str) -> str | None:
         known_full = self.player_full_names | {v.lower() for v in self.aliases.values()}

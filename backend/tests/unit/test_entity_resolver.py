@@ -24,6 +24,28 @@ def test_unsupported_playoffs():
     assert result.status == "unsupported_query"
 
 
+def test_unsupported_three_pointers():
+    resolver = make_test_resolver()
+    result = resolver.resolve(
+        "top 3 three pointer from boston, chicago and Minnesota on 2024-2025"
+    )
+    assert result.status == "unsupported_query"
+    assert "three-pointer" in (result.error or "").lower()
+
+
+def test_top_three_scorers_not_flagged_as_three_pointers():
+    resolver = make_test_resolver()
+    result = resolver.resolve("Top three Lakers scorers in 2024-25")
+    assert result.status == "ok"
+
+
+def test_long_season_format_normalized():
+    resolver = make_test_resolver()
+    result = resolver.resolve("Top 3 Lakers scorers in 2024-2025")
+    assert result.status == "ok"
+    assert result.resolved_entities.season == "2024-25"
+
+
 def test_default_season_warning():
     resolver = make_test_resolver()
     result = resolver.resolve("Top 5 Lakers scorers")

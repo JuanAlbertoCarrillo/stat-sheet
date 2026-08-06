@@ -16,14 +16,18 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://statsheet:statsheet@localhost:5432/statsheet"
     groq_api_key: str = ""
     llm_model: str = "llama-3.3-70b-versatile"
+    # Fast/cheap model for 1–2 sentence result summaries (override if deprecated).
+    summary_llm_model: str = "llama-3.1-8b-instant"
     default_season: str = "2024-25"
     max_query_length: int = 500
     max_completion_tokens: int = 700
+    max_summary_tokens: int = 180
     statement_timeout_ms: int = 5000
     max_result_rows: int = 100
     player_aliases_path: Path = PROJECT_ROOT / "data" / "player_aliases.json"
     enable_fuzzy_matching: bool = True
     enable_schema_pruning: bool = True
+    enable_result_summary: bool = True
 
 
 @lru_cache

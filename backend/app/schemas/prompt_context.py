@@ -30,8 +30,14 @@ class ResolvedEntities:
                 lines.append(f"- player_name: {name}")
         else:
             lines.append("- player_name: null")
-        lines.append(f"- team_abbreviation: {self.team_abbreviation or 'null'}")
-        lines.append(f"- team_name: {self.team_name or 'null'}")
+        if self.team_abbreviation:
+            lines.append(
+                f"- team_abbreviation: {self.team_abbreviation} "
+                "(SQL: teams.abbreviation — never teams.team_abbreviation)"
+            )
+        else:
+            lines.append("- team_abbreviation: null")
+        lines.append(f"- team_name: {self.team_name or 'null'} (SQL: teams.team_name)")
         lines.append(f"- season: {self.season or 'null'}")
         lines.append(f"- calendar_year: {self.calendar_year or 'null'}")
         lines.append(f"- result_limit: {self.result_limit or 'null'}")

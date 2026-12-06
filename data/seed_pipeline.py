@@ -14,7 +14,7 @@ from pathlib import Path
 import psycopg2
 from psycopg2.extras import execute_batch
 
-DEFAULT_ARCHIVE = Path(r"C:\Codebase\DataSets\archive")
+DEFAULT_ARCHIVE = Path(r"C:\Codebase\data\DataSets\archive")
 DEFAULT_DATABASE_URL = "postgresql://statsheet:statsheet@localhost:5432/statsheet"
 MVP_SEASONS = {"2022-23", "2023-24", "2024-25"}
 REGULAR_SEASON = "Regular Season"

@@ -2,15 +2,25 @@ from contextlib import contextmanager
 from typing import Any, Iterator
 
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import URL, Engine, make_url
 
 from app.config import get_settings
+
+
+def _with_psycopg2_driver(database_url: str) -> URL:
+    # DATABASE_URL is shared with scripts that call psycopg2.connect() directly,
+    # so it stays a plain libpq URL. SQLAlchemy 2.1 maps a bare postgresql:// to
+    # psycopg (v3), which isn't installed, so pin the driver here instead.
+    url = make_url(database_url)
+    if url.drivername in ("postgresql", "postgres"):
+        url = url.set(drivername="postgresql+psycopg2")
+    return url
 
 
 def create_db_engine() -> Engine:
     settings = get_settings()
     return create_engine(
-        settings.database_url,
+        _with_psycopg2_driver(settings.database_url),
         pool_pre_ping=True,
         future=True,
     )

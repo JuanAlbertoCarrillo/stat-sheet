@@ -107,8 +107,8 @@ Start small: LBJ, Joker, Giannis, Embiid, Steph, KD, AD, Bron, King James, The G
 
 ## ETL Source Mapping (Phase 0 — frozen)
 
-**Primary source:** `C:\Codebase\DataSets\archive` (CSV)  
-**Reference only:** `C:\Codebase\DataSets\nba\nba.sqlite` (legacy Wyatt Walsh export — do not modify or ETL from)  
+**Primary source:** `C:\Codebase\data\DataSets\archive` (CSV)  
+**Reference only:** `C:\Codebase\DataSets\nba\nba.sqlite` (deleted 2026-12-04, re-download from Kaggle if needed) (legacy Wyatt Walsh export — do not modify or ETL from)  
 **Phase 0 report:** [`Phases_Results/PHASE_0_SUMMARY.md`](Phases_Results/PHASE_0_SUMMARY.md)
 
 ### Data source policy
